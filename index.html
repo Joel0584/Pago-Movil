@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, shrink-to-fit=no, viewport-fit=cover">
+    <title>Pago Móvil (BS)</title>
+    <style>
+        :root {
+            --azul: #1a56db;
+            --azul-oscuro: #1e40af;
+            --verde: #10b981;
+            --verde-oscuro: #059669;
+            --negro: #111827;
+            --blanco: #ffffff;
+            --gris-claro: #f9fafb;
+            --gris-borde: #e5e7eb;
+            --gris-texto: #6b7280;
+            --rojo: #ef4444;
+            --sombra: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --sombra-lg: 0 10px 30px rgba(0, 0, 0, 0.12);
+            --radio: 12px;
+            --radio-sm: 8px;
+            --transicion: 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #ffffff;
+            color: var(--negro);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 12px;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            background-color: #ffffff;
+        }
+
+        .contenedor-principal {
+            width: 100%;
+            max-width: 520px;
+            background-color: var(--blanco);
+            border-radius: var(--radio);
+            box-shadow: var(--sombra-lg);
+            padding: 24px 20px 28px 20px;
+            margin: 8px auto;
+            position: relative;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+
+        .contenedor-principal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--azul) 0%, var(--verde) 100%);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .pagina-1 {
+            display: block;
+        }
+
+        .pagina-1.oculta {
+            display: none;
+        }
+
+        .encabezado-pago {
+            text-align: left;
+            margin-bottom: 6px;
+        }
+
+        .titulo-pago {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--azul);
+            letter-spacing: 0.3px;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .contenedor-monto {
+            text-align: center;
+            margin: 10px 0 18px 0;
+        }
+
+        .label-monto {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 8px;
+            color: var(--gris-texto);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .monto-valor {
+            font-family: Arial, Helvetica, sans-serif;
+            font-weight: 700;
+            font-size: 2rem;
+            color: var(--azul);
+            letter-spacing: 0.5px;
+            line-height: 1.1;
+        }
+
+        .seccion-datos-bancarios {
+            text-align: left;
+            margin-bottom: 10px;
+        }
+
+        .titulo-datos-bancarios {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--negro);
+            margin-bottom: 8px;
+        }
+
+        .tarjeta-bancaria {
+            background-color: #f8fafc;
+            border: 1px solid var(--gris-borde);
+            border-radius: var(--radio-sm);
+            padding: 14px 16px;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: var(--negro);
+            word-break: break-all;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .tarjeta-bancaria .banco-nombre {
+            font-weight: 700;
+            color: var(--azul);
+            font-size: 0.95rem;
+        }
+
+        .tarjeta-bancaria .dato-cuenta {
+            font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+            letter-spacing: 1px;
+            font-size: 0.85rem;
+            color: #1f2937;
+            background: #eef2ff;
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin: 2px 0;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .nota-pago {
+            font-size: 0.7rem;
+            color: #6b7280;
+            margin-top: 10px;
+            margin-bottom: 16px;
+            font-style: italic;
+            line-height: 1.4;
+            text-align: left;
+            border-left: 3px solid var(--azul);
+            padding-left: 10px;
+            background: #f8faff;
+            padding: 8px 10px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .seccion-formulario {
+            border-top: 1px solid var(--gris-borde);
+            padding-top: 16px;
+            margin-top: 8px;
+        }
+
+        .grupo-campo {
+            margin-bottom: 14px;
+        }
+
+        .grupo-campo label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--negro);
+            margin-bottom: 4px;
+        }
+
+        .grupo-campo input[type="text"],
+        .grupo-campo input[type="tel"],
+        .grupo-campo input[type="number"],
+        .grupo-campo input[type="date"],
+        .grupo-campo select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--gris-borde);
+            border-radius: var(--radio-sm);
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--negro);
+            background-color: var(--blanco);
+            transition: all var(--transicion);
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+        }
+
+        .grupo-campo input:focus,
+        .grupo-campo select:focus {
+            border-color: var(--azul);
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.1);
+            background-color: #fafcff;
+        }
+
+        .grupo-campo select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%236b7280'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+            cursor: pointer;
+        }
+
+        .campo-atletas {
+            margin-top: 6px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .campo-atletas.visible {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-ya-pague {
+            display: block;
+            width: 100%;
+            padding: 13px 20px;
+            background: linear-gradient(135deg, var(--verde) 0%, var(--verde-oscuro) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all var(--transicion);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+            margin-top: 6px;
+            -webkit-tap-highlight-color: transparent;
+            text-align: center;
+        }
+
+        .btn-ya-pague:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-ya-pague:active {
+            transform: scale(0.97);
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .pagina-2 {
+            display: none;
+        }
+
+        .pagina-2.visible {
+            display: block;
+        }
+
+        .pagina-2 h2 {
+            font-size: 1.15rem;
+            color: var(--azul);
+            margin-bottom: 4px;
+            font-weight: 700;
+        }
+
+        .pagina-2 .subtitulo {
+            font-size: 0.85rem;
+            color: var(--gris-texto);
+            margin-bottom: 18px;
+        }
+
+        .btn-confirmar {
+            display: block;
+            width: 100%;
+            padding: 13px 20px;
+            background: linear-gradient(135deg, var(--azul) 0%, var(--azul-oscuro) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            transition: all var(--transicion);
+            box-shadow: 0 4px 14px rgba(26, 86, 219, 0.3);
+            margin-top: 8px;
+            -webkit-tap-highlight-color: transparent;
+            text-align: center;
+        }
+
+        .btn-confirmar:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(26, 86, 219, 0.4);
+        }
+
+        .btn-confirmar:active {
+            transform: scale(0.97);
+        }
+
+        .btn-volver {
+            display: inline-block;
+            background: none;
+            border: 2px solid var(--gris-borde);
+            color: var(--gris-texto);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all var(--transicion);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-volver:hover {
+            border-color: #9ca3af;
+            color: #4b5563;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.activo {
+            display: flex;
+        }
+
+        .modal-contenido {
+            background: var(--blanco);
+            border-radius: var(--radio);
+            padding: 22px 18px 18px 18px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: var(--sombra-lg);
+            animation: slideUp 0.35s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-titulo {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--azul);
+            margin-bottom: 14px;
+            text-align: center;
+            border-bottom: 2px solid #eef2ff;
+            padding-bottom: 10px;
+        }
+
+        .resumen-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 7px 0;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 0.82rem;
+            gap: 10px;
+        }
+
+        .resumen-item .resumen-label {
+            font-weight: 600;
+            color: #4b5563;
+            min-width: 90px;
+            flex-shrink: 0;
+            font-size: 0.76rem;
+        }
+
+        .resumen-item .resumen-valor {
+            color: var(--negro);
+            text-align: right;
+            word-break: break-word;
+            font-size: 0.82rem;
+        }
+
+        .modal-botones {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .btn-editar {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px 14px;
+            background: #fff;
+            border: 2px solid var(--gris-borde);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #4b5563;
+            transition: all var(--transicion);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-editar:hover {
+            border-color: #9ca3af;
+            background: #f9fafb;
+        }
+
+        .btn-continuar {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px 14px;
+            background: var(--verde);
+            border: none;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+            transition: all var(--transicion);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-continuar:hover {
+            background: var(--verde-oscuro);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+            white-space: nowrap;
+        }
+
+        .toast.mostrar {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        @media (max-width: 400px) {
+            .contenedor-principal {
+                padding: 16px 12px 20px 12px;
+                border-radius: 10px;
+            }
+            .monto-valor {
+                font-size: 1.6rem;
+            }
+            .tarjeta-bancaria {
+                font-size: 0.78rem;
+                padding: 10px 12px;
+            }
+            .tarjeta-bancaria .dato-cuenta {
+                font-size: 0.72rem;
+                letter-spacing: 0.5px;
+            }
+            .btn-ya-pague,
+            .btn-confirmar {
+                font-size: 0.9rem;
+                padding: 11px 16px;
+            }
+            .modal-contenido {
+                padding: 16px 12px 14px 12px;
+            }
+            .resumen-item {
+                font-size: 0.74rem;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .contenedor-principal {
+                padding: 28px 28px 32px 28px;
+            }
+            .monto-valor {
+                font-size: 2.2rem;
+            }
+            .tarjeta-bancaria {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor-principal" id="contenedorPrincipal">
+
+        <!-- PÁGINA 1 -->
+        <div class="pagina-1" id="pagina1">
+            <div class="encabezado-pago">
+                <p class="titulo-pago">Pago Móvil</p>
+            </div>
+
+            <div class="contenedor-monto">
+                <p class="label-monto">Monto a pagar</p>
+                <p class="monto-valor">$ 2.00 BCV</p>
+            </div>
+
+            <div class="seccion-datos-bancarios">
+                <p class="titulo-datos-bancarios">Datos Bancarios</p>
+                <div class="tarjeta-bancaria" id="datosBancarios">
+                    <span class="banco-nombre">Banesco Banco Universal</span><br>
+                    Código: <span class="dato-cuenta">0134</span><br>
+                    Teléfono: <span class="dato-cuenta">04125447621</span><br>
+                    <span class="dato-cuenta">V17452788</span><br>
+                </div>
+                <p style="font-size:0.65rem; color:#6b7280; margin-top:4px; text-align:left;">(Puedes copiar los datos manteniendo presionado)</p>
+            </div>
+
+            <p class="nota-pago">
+                Realiza el pago móvil con los datos mostrados. Una vez completado, presiona el botón <strong>"Ya pagué"</strong> para continuar.
+            </p>
+
+            <div class="seccion-formulario">
+                <div class="grupo-campo">
+                    <label for="nombreRepresentante">Nombre y apellido del representante:</label>
+                    <input type="text" id="nombreRepresentante" placeholder="Ej: María Pérez" autocomplete="name">
+                </div>
+                <div class="grupo-campo">
+                    <label for="cedula">Cédula:</label>
+                    <input type="tel" id="cedula" placeholder="Ej: V12345678" autocomplete="off">
+                </div>
+                <div class="grupo-campo">
+                    <label for="atletaSelect">¿Atleta?</label>
+                    <select id="atletaSelect">
+                        <option value="no">No</option>
+                        <option value="si">Sí</option>
+                    </select>
+                </div>
+                <div class="grupo-campo campo-atletas" id="campoAtletas">
+                    <label for="nombresAtletas">Nombre(s) del/los atleta(s):</label>
+                    <input type="text" id="nombresAtletas" placeholder="Ej: Juan González, Ana Ruiz">
+                </div>
+            </div>
+
+            <button class="btn-ya-pague" id="btnYaPague" type="button">Ya pagué</button>
+        </div>
+
+        <!-- PÁGINA 2 -->
+        <div class="pagina-2" id="pagina2">
+            <button class="btn-volver" id="btnVolver" type="button">← Volver</button>
+            <h2>Hola! Cuéntanos sobre tu pago:</h2>
+            <p class="subtitulo">Llena la siguiente información:</p>
+
+            <div class="grupo-campo">
+                <label for="numeroReferencia">Número de referencia (últimos 6 dígitos):</label>
+                <input type="text" id="numeroReferencia" placeholder="Ej: 123456" maxlength="6" inputmode="numeric" autocomplete="off">
+            </div>
+            <div class="grupo-campo">
+                <label for="montoPagado">¿Cuánto pagaste? (Ingresa el monto exacto de tu pago en bolívares):</label>
+                <input type="number" id="montoPagado" placeholder="Ej: 100.50" step="0.01" min="0.01" autocomplete="off">
+            </div>
+            <div class="grupo-campo">
+                <label for="fechaPago">¿Cuándo realizaste el pago?</label>
+                <input type="date" id="fechaPago">
+            </div>
+
+            <button class="btn-confirmar" id="btnConfirmar" type="button">Confirmar pago</button>
+        </div>
+    </div>
+
+    <!-- MODAL DE RESUMEN -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-contenido" id="modalContenido">
+            <p class="modal-titulo">Resumen de tu pago</p>
+            <div id="resumenContenido"></div>
+            <div class="modal-botones">
+                <button class="btn-editar" id="btnEditarModal" type="button">Editar información</button>
+                <button class="btn-continuar" id="btnContinuarModal" type="button">Continuar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function() {
+            const pagina1 = document.getElementById('pagina1');
+            const pagina2 = document.getElementById('pagina2');
+            const btnYaPague = document.getElementById('btnYaPague');
+            const btnVolver = document.getElementById('btnVolver');
+            const btnConfirmar = document.getElementById('btnConfirmar');
+            const atletaSelect = document.getElementById('atletaSelect');
+            const campoAtletas = document.getElementById('campoAtletas');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const resumenContenido = document.getElementById('resumenContenido');
+            const btnEditarModal = document.getElementById('btnEditarModal');
+            const btnContinuarModal = document.getElementById('btnContinuarModal');
+            const toast = document.getElementById('toast');
+
+            const inputNombre = document.getElementById('nombreRepresentante');
+            const inputCedula = document.getElementById('cedula');
+            const inputNombresAtletas = document.getElementById('nombresAtletas');
+            const inputReferencia = document.getElementById('numeroReferencia');
+            const inputMontoPagado = document.getElementById('montoPagado');
+            const inputFechaPago = document.getElementById('fechaPago');
+
+            let modalConfirmado = false;
+
+            const hoy = new Date().toISOString().split('T')[0];
+            inputFechaPago.setAttribute('max', hoy);
+            if (!inputFechaPago.value) {
+                inputFechaPago.value = hoy;
+            }
+
+            atletaSelect.addEventListener('change', function() {
+                if (this.value === 'si') {
+                    campoAtletas.classList.add('visible');
+                } else {
+                    campoAtletas.classList.remove('visible');
+                    inputNombresAtletas.value = '';
+                }
+            });
+
+            btnYaPague.addEventListener('click', function() {
+                const nombre = inputNombre.value.trim();
+                const cedula = inputCedula.value.trim();
+                const esAtleta = atletaSelect.value;
+                const nombresAtletas = inputNombresAtletas.value.trim();
+
+                if (!nombre) {
+                    mostrarToast('Por favor, ingresa tu nombre y apellido.');
+                    inputNombre.focus();
+                    return;
+                }
+                if (!cedula) {
+                    mostrarToast('Por favor, ingresa tu cédula.');
+                    inputCedula.focus();
+                    return;
+                }
+                if (esAtleta === 'si' && !nombresAtletas) {
+                    mostrarToast('Por favor, ingresa el nombre del/los atleta(s).');
+                    inputNombresAtletas.focus();
+                    return;
+                }
+
+                pagina1.classList.add('oculta');
+                pagina2.classList.add('visible');
+                modalConfirmado = false;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                document.getElementById('contenedorPrincipal').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            btnVolver.addEventListener('click', function() {
+                pagina2.classList.remove('visible');
+                pagina1.classList.remove('oculta');
+                modalConfirmado = false;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                document.getElementById('contenedorPrincipal').scrollIntoView({ behavior: 'smooth' });
+            });
+
+            btnConfirmar.addEventListener('click', function() {
+                const referencia = inputReferencia.value.trim();
+                const monto = inputMontoPagado.value.trim();
+                const fecha = inputFechaPago.value;
+
+                if (!referencia || referencia.length < 6) {
+                    mostrarToast('Por favor, ingresa los últimos 6 dígitos de la referencia.');
+                    inputReferencia.focus();
+                    return;
+                }
+                if (!/^\d{6}$/.test(referencia)) {
+                    mostrarToast('La referencia debe ser de 6 dígitos numéricos.');
+                    inputReferencia.focus();
+                    return;
+                }
+                if (!monto || parseFloat(monto) <= 0) {
+                    mostrarToast('Por favor, ingresa el monto exacto de tu pago en bolívares.');
+                    inputMontoPagado.focus();
+                    return;
+                }
+                if (!fecha) {
+                    mostrarToast('Por favor, selecciona la fecha del pago.');
+                    inputFechaPago.focus();
+                    return;
+                }
+
+                if (modalConfirmado) {
+                    enviarWhatsApp();
+                    return;
+                }
+
+                mostrarModalResumen();
+            });
+
+            function mostrarModalResumen() {
+                const nombre = inputNombre.value.trim();
+                const cedula = inputCedula.value.trim();
+                const esAtleta = atletaSelect.value;
+                const nombresAtletas = inputNombresAtletas.value.trim();
+                const referencia = inputReferencia.value.trim();
+                const monto = inputMontoPagado.value.trim();
+                const fecha = inputFechaPago.value;
+
+                const fechaFormateada = formatearFecha(fecha);
+                const atletaTexto = esAtleta === 'si' ? ('Sí - ' + nombresAtletas) : 'No';
+
+                let htmlResumen = `
+                    <div class="resumen-item">
+                        <span class="resumen-label">Representante:</span>
+                        <span class="resumen-valor">${escapeHTML(nombre)}</span>
+                    </div>
+                    <div class="resumen-item">
+                        <span class="resumen-label">Cédula:</span>
+                        <span class="resumen-valor">${escapeHTML(cedula)}</span>
+                    </div>
+                    <div class="resumen-item">
+                        <span class="resumen-label">¿Atleta?:</span>
+                        <span class="resumen-valor">${escapeHTML(atletaTexto)}</span>
+                    </div>
+                    <div class="resumen-item">
+                        <span class="resumen-label">Ref. (6 dígitos):</span>
+                        <span class="resumen-valor">${escapeHTML(referencia)}</span>
+                    </div>
+                    <div class="resumen-item">
+                        <span class="resumen-label">Monto pagado:</span>
+                        <span class="resumen-valor">Bs. ${escapeHTML(monto)}</span>
+                    </div>
+                    <div class="resumen-item">
+                        <span class="resumen-label">Fecha pago:</span>
+                        <span class="resumen-valor">${escapeHTML(fechaFormateada)}</span>
+                    </div>
+                `;
+
+                resumenContenido.innerHTML = htmlResumen;
+                modalOverlay.classList.add('activo');
+                document.body.style.overflow = 'hidden';
+            }
+
+            btnEditarModal.addEventListener('click', function() {
+                cerrarModal();
+                modalConfirmado = false;
+            });
+
+            btnContinuarModal.addEventListener('click', function() {
+                cerrarModal();
+                modalConfirmado = true;
+                setTimeout(function() {
+                    enviarWhatsApp();
+                }, 300);
+            });
+
+            modalOverlay.addEventListener('click', function(e) {
+                if (e.target === modalOverlay) {
+                    cerrarModal();
+                }
+            });
+
+            function cerrarModal() {
+                modalOverlay.classList.remove('activo');
+                document.body.style.overflow = '';
+            }
+
+            function enviarWhatsApp() {
+                const nombre = inputNombre.value.trim();
+                const cedula = inputCedula.value.trim();
+                const esAtleta = atletaSelect.value;
+                const nombresAtletas = inputNombresAtletas.value.trim();
+                const referencia = inputReferencia.value.trim();
+                const monto = inputMontoPagado.value.trim();
+                const fecha = inputFechaPago.value;
+
+                const fechaFormateada = formatearFecha(fecha);
+                const atletaTexto = esAtleta === 'si' ? ('Sí - ' + nombresAtletas) : 'No';
+
+                const mensaje =
+                    `📋 *PAGO MÓVIL (BS)*%0A%0A` +
+                    `👤 *Representante:* ${nombre}%0A` +
+                    `🆔 *Cédula:* ${cedula}%0A` +
+                    `🏃 *¿Atleta?:* ${atletaTexto}%0A%0A` +
+                    `💰 *Monto a pagar:* $2.00 BCV%0A` +
+                    `💵 *Monto pagado:* Bs. ${monto}%0A` +
+                    `🔢 *Núm. referencia (últimos 6 dígitos):* ${referencia}%0A` +
+                    `📅 *Fecha del pago:* ${fechaFormateada}%0A%0A` +
+                    `🏦 *Datos bancarios:*%0A` +
+                    `Banesco Banco Universal%0A` +
+                    `Código: 0134%0A` +
+                    `Teléfono: 04125447621%0A` +
+                    `V17452788`;
+
+                const numeroWhatsApp = '584168101047';
+                const url = `https://wa.me/${numeroWhatsApp}?text=${mensaje}`;
+
+                window.open(url, '_blank', 'noopener,noreferrer');
+                mostrarToast('✅ Abriendo WhatsApp...');
+                modalConfirmado = false;
+            }
+
+            function formatearFecha(fechaStr) {
+                if (!fechaStr) return '';
+                const partes = fechaStr.split('-');
+                if (partes.length === 3) {
+                    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+                }
+                return fechaStr;
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            let toastTimer;
+            function mostrarToast(mensaje) {
+                clearTimeout(toastTimer);
+                toast.textContent = mensaje;
+                toast.classList.add('mostrar');
+                toastTimer = setTimeout(function() {
+                    toast.classList.remove('mostrar');
+                }, 2500);
+            }
+
+            inputReferencia.addEventListener('input', function() {
+                this.value = this.value.replace(/\D/g, '').slice(0, 6);
+            });
+
+            inputCedula.addEventListener('input', function() {
+                this.value = this.value.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12);
+            });
+
+            inputMontoPagado.addEventListener('input', function() {
+                if (parseFloat(this.value) < 0) {
+                    this.value = '';
+                }
+            });
+
+            if (atletaSelect.value === 'si') {
+                campoAtletas.classList.add('visible');
+            }
+        })();
+    </script>
+</body>
+</html>
